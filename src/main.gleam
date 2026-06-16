@@ -17,9 +17,9 @@ pub fn main() {
     _ -> {
       // fallback error message and program continuation
       io.println(command <> ": command not found")
-
-      // so instead of a while loop, we simply do a recursion call
-      main()
     }
   }
+
+  // so instead of a while loop, we simply do a recursion call
+  main()
 }
