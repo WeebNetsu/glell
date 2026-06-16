@@ -1,9 +1,12 @@
 import gleam/io
+import gleam/list
 import gleam/string
 
 // gleam does not have native user input method, so we need to use from erlang
 @external(erlang, "io", "get_line")
 fn get_line(prompt: String) -> String
+
+const shell_builtins = ["exit", "echo", "type"]
 
 pub fn main() {
   io.print("$ ")
@@ -18,6 +21,20 @@ pub fn main() {
     // the rest of the text in the rest variable
     "echo" <> rest -> {
       io.println(string.trim(rest))
+
+      main()
+    }
+    "type" <> rest -> {
+      let cmd = string.trim(rest)
+
+      case list.contains(shell_builtins, cmd) {
+        True -> {
+          io.println(cmd <> " is a shell builtin")
+        }
+        _ -> {
+          io.println(cmd <> ": not found")
+        }
+      }
 
       main()
     }
