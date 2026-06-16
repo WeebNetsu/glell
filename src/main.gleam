@@ -12,4 +12,7 @@ pub fn main() {
   let command = string.trim(get_line(""))
 
   io.println(command <> ": command not found")
+
+  // so instead of a while loop, we simply do a recursion call
+  main()
 }
