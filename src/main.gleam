@@ -6,13 +6,20 @@ import gleam/string
 fn get_line(prompt: String) -> String
 
 pub fn main() {
-  // TODO: Uncomment the code below to pass the first stage
   io.print("$ ")
 
   let command = string.trim(get_line(""))
 
-  io.println(command <> ": command not found")
+  // gleam doesn't have if statements, instead it uses case
+  case command {
+    // simply don't continue if exit is given as a command, just exit the program
+    "exit" -> Nil
+    _ -> {
+      // fallback error message and program continuation
+      io.println(command <> ": command not found")
 
-  // so instead of a while loop, we simply do a recursion call
-  main()
+      // so instead of a while loop, we simply do a recursion call
+      main()
+    }
+  }
 }
