@@ -14,12 +14,19 @@ pub fn main() {
   case command {
     // simply don't continue if exit is given as a command, just exit the program
     "exit" -> Nil
+    // this only checks if echo is the first part of the word, then automatically appends 
+    // the rest of the text in the rest variable
+    "echo" <> rest -> {
+      io.println(string.trim(rest))
+
+      main()
+    }
     _ -> {
       // fallback error message and program continuation
       io.println(command <> ": command not found")
+
+      // so instead of a while loop, we simply do a recursion call
+      main()
     }
   }
-
-  // so instead of a while loop, we simply do a recursion call
-  main()
 }
