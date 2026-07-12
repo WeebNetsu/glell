@@ -1,87 +1,56 @@
 import ffi
 import gleam/erlang/charlist
+import gleam/int
 import gleam/io
 import gleam/list
 import gleam/result
 import gleam/set
 import gleam/string
+import gleamyshell
 import simplifile
 
 type ShellErrors {
-  CouldNotFindPathError
-  CouldNotListDirError
-  NoCommandFoundError
-  CouldNotGetFileType
+  ExecutionFail(reason: String)
 }
 
-fn find_command_in_path(
-  path: String,
+type ShellExecutions {
+  ExecutionSuccess(output: String)
+}
+
+fn run_command(
   command: String,
-) -> Result(Bool, ShellErrors) {
-  use val <- result.try(
-    simplifile.read_directory(path)
-    |> result.map_error(fn(_) { CouldNotListDirError }),
+  args: List(String),
+) -> Result(ShellExecutions, ShellErrors) {
+  use _ <- result.try(
+    gleamyshell.which(command)
+    |> result.map_error(fn(_) {
+      ExecutionFail(reason: command <> ": not found")
+    }),
   )
 
-  case list.find(val, fn(it) { it == command }) {
-    Ok(_) -> Ok(True)
-    Error(_) -> Ok(False)
+  case gleamyshell.execute(command, ".", args) {
+    Ok(gleamyshell.CommandOutput(0, res)) -> {
+      Ok(ExecutionSuccess(output: res))
+    }
+    Ok(gleamyshell.CommandOutput(exit_code, output)) -> {
+      Error(ExecutionFail(
+        reason: "Error ("
+        <> int.to_string(exit_code)
+        <> "): "
+        <> string.trim(output),
+      ))
+    }
+    Error(reason) -> {
+      Error(ExecutionFail(reason: "Fatal: " <> reason))
+    }
   }
 }
 
-fn check_file_is_executable(exe_path: String) -> Result(Bool, ShellErrors) {
-  use info <- result.try(
-    simplifile.file_info(exe_path)
-    |> result.map_error(fn(_) { CouldNotGetFileType }),
-  )
-
-  let file_perms = simplifile.file_info_permissions(info)
-
-  Ok(set.contains(file_perms.user, simplifile.Execute))
-}
-
-fn get_command_path(command: String) -> Result(String, ShellErrors) {
-  use path <- result.try(
-    list.find(ffi.get_env(), fn(env_item) {
-      let item = charlist.to_string(env_item)
-
-      case string.split(item, "=") {
-        [key, ..] -> key == "PATH"
-        _ -> False
-      }
-    })
-    |> result.map_error(fn(_) { CouldNotFindPathError }),
-  )
-
-  let paths =
-    string.split(string.replace(charlist.to_string(path), "PATH=", ""), ":")
-
-  list.find(paths, fn(path_item) {
-    case simplifile.is_directory(path_item) {
-      Ok(True) -> {
-        case find_command_in_path(path_item, command) {
-          Ok(found) -> {
-            case found {
-              True -> {
-                case check_file_is_executable(path_item <> "/" <> command) {
-                  Ok(True) -> True
-                  _ -> False
-                }
-              }
-              False -> False
-            }
-          }
-          Error(_) -> False
-        }
-      }
-      _ -> False
-    }
-  })
-  |> result.map_error(fn(_) { NoCommandFoundError })
-}
-
 pub fn main() {
-  io.print("$ ")
+  case gleamyshell.os() == gleamyshell.Windows {
+    True -> panic as "Windows is not supported by this shell"
+    False -> io.print("$ ")
+  }
 
   let command = string.trim(ffi.get_line(""))
 
@@ -104,9 +73,9 @@ pub fn main() {
           io.println(cmd <> " is a shell builtin")
         }
         command -> {
-          case get_command_path(command) {
+          case gleamyshell.which(command) {
             Ok(path) -> {
-              io.println(cmd <> " is " <> path <> "/" <> command)
+              io.println(cmd <> " is " <> path)
             }
             Error(_) -> io.println(cmd <> ": not found")
           }
@@ -115,9 +84,24 @@ pub fn main() {
 
       main()
     }
-    _ -> {
-      // fallback error message and program continuation
-      io.println(command <> ": command not found")
+    cmd -> {
+      let split_cmd = string.split(cmd, " ")
+
+      case split_cmd {
+        [exe, ..rest] -> {
+          case run_command(exe, rest) {
+            Ok(ExecutionSuccess(output)) -> {
+              io.print(output)
+            }
+            Error(ExecutionFail(reason)) -> {
+              io.println_error(reason)
+            }
+          }
+        }
+        _ -> {
+          io.println_error("Error: Invalid arguments")
+        }
+      }
 
       // so instead of a while loop, we simply do a recursion call
       main()
