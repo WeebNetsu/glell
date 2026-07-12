@@ -4,6 +4,7 @@ import gleam/io
 import gleam/result
 import gleam/string
 import gleamyshell
+import simplifile
 
 type ShellErrors {
   ExecutionFail(reason: String)
@@ -72,11 +73,28 @@ pub fn main() {
 
       main()
     }
+    "cd" <> path -> {
+      let cleaned_path = string.trim(path)
+
+      case simplifile.is_directory(cleaned_path) {
+        Ok(True) -> {
+          case ffi.cd(string.trim(path)) {
+            Error(reason) -> io.print_error(reason)
+            _ -> io.print("")
+          }
+        }
+        _ -> {
+          io.println_error(path <> ": Directory not found.")
+        }
+      }
+
+      main()
+    }
     "type" <> rest -> {
       let cmd = string.trim(rest)
 
       case cmd {
-        "exit" | "echo" | "type" | "pwd" -> {
+        "exit" | "echo" | "type" | "pwd" | "cd" -> {
           io.println(cmd <> " is a shell builtin")
         }
         command -> {
