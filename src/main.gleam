@@ -1,6 +1,5 @@
 import child_process
 import ffi
-import gleam/int
 import gleam/io
 import gleam/result
 import gleam/string
@@ -18,7 +17,7 @@ fn run_command(
   command: String,
   args: List(String),
 ) -> Result(ShellExecutions, ShellErrors) {
-  use path <- result.try(
+  use _path <- result.try(
     gleamyshell.which(command)
     |> result.map_error(fn(_) {
       ExecutionFail(reason: command <> ": not found")
@@ -55,7 +54,6 @@ pub fn main() {
 
   let command = string.trim(ffi.get_line(""))
 
-  // gleam doesn't have if statements, instead it uses case
   case command {
     // simply don't continue if exit is given as a command, just exit the program
     "exit" -> Nil
@@ -104,7 +102,6 @@ pub fn main() {
         }
       }
 
-      // so instead of a while loop, we simply do a recursion call
       main()
     }
   }
