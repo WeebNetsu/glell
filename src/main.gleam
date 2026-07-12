@@ -84,7 +84,7 @@ pub fn main() {
           }
         }
         _ -> {
-          io.println_error(path <> ": Directory not found.")
+          io.println_error("cd: " <> path <> ": No such file or directory")
         }
       }
 
