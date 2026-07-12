@@ -84,7 +84,9 @@ pub fn main() {
           }
         }
         _ -> {
-          io.println_error("cd: " <> path <> ": No such file or directory")
+          io.println_error(
+            "cd: " <> cleaned_path <> ": No such file or directory",
+          )
         }
       }
 
