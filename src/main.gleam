@@ -74,11 +74,19 @@ pub fn main() {
       main()
     }
     "cd" <> path -> {
-      let cleaned_path = string.trim(path)
+      let cleaned_path = case string.trim(path) {
+        "~" | "" -> {
+          case gleamyshell.home_directory() {
+            Ok(home_dir) -> home_dir
+            Error(_) -> ""
+          }
+        }
+        p -> p
+      }
 
       case simplifile.is_directory(cleaned_path) {
         Ok(True) -> {
-          case ffi.cd(string.trim(path)) {
+          case ffi.cd(cleaned_path) {
             Error(reason) -> io.print_error(reason)
             _ -> io.print("")
           }
