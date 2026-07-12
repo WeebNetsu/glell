@@ -1,13 +1,9 @@
 import ffi
-import gleam/erlang/charlist
 import gleam/int
 import gleam/io
-import gleam/list
 import gleam/result
-import gleam/set
 import gleam/string
 import gleamyshell
-import simplifile
 
 type ShellErrors {
   ExecutionFail(reason: String)
@@ -21,9 +17,6 @@ fn run_command(
   command: String,
   args: List(String),
 ) -> Result(ShellExecutions, ShellErrors) {
-  echo "running " <> command <> " with"
-  echo args
-
   use path <- result.try(
     gleamyshell.which(command)
     |> result.map_error(fn(_) {
@@ -56,8 +49,6 @@ pub fn main() {
   }
 
   let command = string.trim(ffi.get_line(""))
-
-  echo "command: " <> command
 
   // gleam doesn't have if statements, instead it uses case
   case command {
@@ -92,18 +83,13 @@ pub fn main() {
     cmd -> {
       let split_cmd = string.split(cmd, " ")
 
-      echo "split command: "
-      echo split_cmd
-
       case split_cmd {
         [exe, ..rest] -> {
           case run_command(exe, rest) {
             Ok(ExecutionSuccess(output)) -> {
-              echo "output " <> output
               io.print(output)
             }
             Error(ExecutionFail(reason)) -> {
-              echo "reason " <> reason
               io.println_error(reason)
             }
           }
@@ -113,7 +99,6 @@ pub fn main() {
         }
       }
 
-      echo "end of " <> cmd
       // so instead of a while loop, we simply do a recursion call
       main()
     }
