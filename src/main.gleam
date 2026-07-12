@@ -21,14 +21,14 @@ fn run_command(
   command: String,
   args: List(String),
 ) -> Result(ShellExecutions, ShellErrors) {
-  use _ <- result.try(
+  use path <- result.try(
     gleamyshell.which(command)
     |> result.map_error(fn(_) {
       ExecutionFail(reason: command <> ": not found")
     }),
   )
 
-  case gleamyshell.execute(command, ".", args) {
+  case gleamyshell.execute(path, ".", args) {
     Ok(gleamyshell.CommandOutput(0, res)) -> {
       Ok(ExecutionSuccess(output: res))
     }
