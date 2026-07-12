@@ -24,7 +24,7 @@ fn run_command(
     }),
   )
 
-  case gleamyshell.execute(path, ".", args) {
+  case gleamyshell.execute(command, ".", args) {
     Ok(gleamyshell.CommandOutput(0, res)) -> {
       Ok(ExecutionSuccess(output: res))
     }
