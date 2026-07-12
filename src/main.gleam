@@ -76,7 +76,7 @@ pub fn main() {
       let cmd = string.trim(rest)
 
       case cmd {
-        "exit" | "echo" | "type" -> {
+        "exit" | "echo" | "type" | "pwd" -> {
           io.println(cmd <> " is a shell builtin")
         }
         command -> {
