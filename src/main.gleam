@@ -25,7 +25,8 @@ fn run_command(
     }),
   )
 
-  let assert Ok(output) = child_process.shell(command <> string.join(args, " "))
+  let assert Ok(output) =
+    child_process.shell(command <> " " <> string.join(args, " "))
 
   Ok(ExecutionSuccess(output:))
   //   case gleamyshell.execute(path, ".", args) {
