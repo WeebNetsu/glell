@@ -1,3 +1,4 @@
+import child_process
 import ffi
 import gleam/int
 import gleam/io
@@ -24,22 +25,25 @@ fn run_command(
     }),
   )
 
-  case gleamyshell.execute(command, ".", args) {
-    Ok(gleamyshell.CommandOutput(0, res)) -> {
-      Ok(ExecutionSuccess(output: res))
-    }
-    Ok(gleamyshell.CommandOutput(exit_code, output)) -> {
-      Error(ExecutionFail(
-        reason: "Error ("
-        <> int.to_string(exit_code)
-        <> "): "
-        <> string.trim(output),
-      ))
-    }
-    Error(reason) -> {
-      Error(ExecutionFail(reason: "Fatal: " <> reason))
-    }
-  }
+  let assert Ok(output) = child_process.shell(command <> string.join(args, " "))
+
+  Ok(ExecutionSuccess(output:))
+  //   case gleamyshell.execute(path, ".", args) {
+  //     Ok(gleamyshell.CommandOutput(0, res)) -> {
+  //       Ok(ExecutionSuccess(output: res))
+  //     }
+  //     Ok(gleamyshell.CommandOutput(exit_code, output)) -> {
+  //       Error(ExecutionFail(
+  //         reason: "Error ("
+  //         <> int.to_string(exit_code)
+  //         <> "): "
+  //         <> string.trim(output),
+  //       ))
+  //     }
+  //     Error(reason) -> {
+  //       Error(ExecutionFail(reason: "Fatal: " <> reason))
+  //     }
+  //   }
 }
 
 pub fn main() {
