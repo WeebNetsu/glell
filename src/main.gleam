@@ -64,6 +64,14 @@ pub fn main() {
 
       main()
     }
+    "pwd" -> {
+      case gleamyshell.cwd() {
+        Ok(cwd) -> io.println(cwd)
+        Error(_) -> io.println_error("Error: Could not get working directory")
+      }
+
+      main()
+    }
     "type" <> rest -> {
       let cmd = string.trim(rest)
 
